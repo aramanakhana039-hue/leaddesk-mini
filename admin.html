@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeadDesk Admin Dashboard</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+    body { background: #f8fafc; padding: 15px; }
+    .auth-box { max-width: 400px; margin: 40px auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    .dashboard { display: none; max-width: 900px; margin: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    input, select { padding: 10px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 4px; width: 100%; font-size: 14px; }
+    .table-container { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+    th { background: #0f172a; color: #fff; }
+    button { padding: 10px 15px; background: #2563eb; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    footer { text-align: center; margin-top: 30px; font-size: 12px; color: #64748b; }
+    footer a { color: #2563eb; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Box -->
+  <div class="auth-box" id="authBox">
+    <h2 style="margin-bottom:15px; text-align:center; color:#0f172a;">Admin Login</h2>
+    <input type="email" id="adminEmail" placeholder="Admin Email" value="admin@digitalheroes.com">
+    <input type="password" id="adminPassword" placeholder="Password" value="AdminPassword123">
+    <button id="loginBtn" style="width:100%;">Login</button>
+  </div>
+
+  <!-- Dashboard View -->
+  <div class="dashboard" id="dashBox">
+    <header>
+      <h2>Leads Dashboard</h2>
+      <button id="logoutBtn" style="background:#ef4444;">Logout</button>
+    </header>
+
+    <input type="text" id="searchInput" placeholder="Search by name or email...">
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Budget</th>
+            <th>Message</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="leadsTable">
+          <!-- Leads rendered dynamically -->
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      Built for Digital Heroes Training Task | <a href="https://digitalheroesco.com" target="_blank">digitalheroesco.com</a>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDummyKeyForInitialSetup12345",
+      authDomain: "leaddesk-mini.firebaseapp.com",
+      projectId: "leaddesk-mini",
+      storageBucket: "leaddesk-mini.appspot.com",
+      messagingSenderId: "1234567890",
+      appId: "1:1234567890:web:abcdef123456"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    let sampleLeads = [
+      { name: 'John Doe', email: 'john@example.com', budget: '$1,000 - $5,000', message: 'Full stack app project', status: 'New' },
+      { name: 'Sarah Connor', email: 'sarah@test.com', budget: '$5,000+', message: 'E-commerce platform', status: 'Contacted' }
+    ];
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      document.getElementById("authBox").style.display = "none";
+      document.getElementById("dashBox").style.display = "block";
+      renderTable(sampleLeads);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      document.getElementById("authBox").style.display = "block";
+      document.getElementById("dashBox").style.display = "none";
+    });
+
+    function renderTable(leads) {
+      const tbody = document.getElementById("leadsTable");
+      tbody.innerHTML = "";
+      leads.forEach(lead => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${lead.name}</td>
+          <td>${lead.email}</td>
+          <td>${lead.budget}</td>
+          <td>${lead.message}</td>
+          <td>
+            <select>
+              <option value="New" ${lead.status === 'New' ? 'selected' : ''}>New</option>
+              <option value="Contacted" ${lead.status === 'Contacted' ? 'selected' : ''}>Contacted</option>
+              <option value="Closed" ${lead.status === 'Closed' ? 'selected' : ''}>Closed</option>
+            </select>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const term = e.target.value.toLowerCase();
+      const filtered = sampleLeads.filter(l => 
+        l.name.toLowerCase().includes(term) || l.email.toLowerCase().includes(term)
+      );
+      renderTable(filtered);
+    });
+  </script>
+</body>
+</html>
